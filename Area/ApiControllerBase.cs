@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace WebApi.Shared;
+namespace WebApi.Area;
 
 [Authorize]
 [ApiController]

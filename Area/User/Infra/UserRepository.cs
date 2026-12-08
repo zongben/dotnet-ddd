@@ -2,11 +2,10 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
-using WebApi.Area.User.Domain;
-using WebApi.Area.User.Application.Ports;
+using Microsoft.EntityFrameworkCore;
 using WebApi.Area.User.Application.Exceptions;
+using WebApi.Area.User.Application.Ports;
 using WebApi.DB.Entity;
 using WebApi.DB.Entity.Models;
 using UserAggregate = WebApi.Area.User.Domain.User;
@@ -52,8 +51,8 @@ public class UserRepository(AppDbContext db) : IUserRepository
         CancellationToken cancellationToken = default
     )
     {
-        var user = await _db.Users
-            .AsNoTracking()
+        var user = await _db
+            .Users.AsNoTracking()
             .Where(x => x.Id == userId.Value)
             .FirstOrDefaultAsync(cancellationToken);
         if (user is null)
@@ -73,8 +72,8 @@ public class UserRepository(AppDbContext db) : IUserRepository
         CancellationToken cancellationToken = default
     )
     {
-        var user = await _db.Users
-            .AsNoTracking()
+        var user = await _db
+            .Users.AsNoTracking()
             .Where(x => x.Account == account)
             .FirstOrDefaultAsync(cancellationToken);
         if (user is null)
@@ -94,8 +93,8 @@ public class UserRepository(AppDbContext db) : IUserRepository
         CancellationToken cancellationToken = default
     )
     {
-        var entity = await _db.Users
-            .Where(x => x.Id == user.Id.Value)
+        var entity = await _db
+            .Users.Where(x => x.Id == user.Id.Value)
             .FirstOrDefaultAsync(cancellationToken);
         if (entity is null)
         {

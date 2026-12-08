@@ -2,8 +2,5 @@ using System;
 
 namespace WebApi.Area.User.Application.Exceptions;
 
-public sealed class AccountAlreadyExistsException : Exception
-{
-    public AccountAlreadyExistsException(string account)
-        : base($"The account '{account}' already exists.") { }
-}
+public sealed class AccountAlreadyExistsException(string account)
+    : Exception($"The account '{account}' already exists.") { }

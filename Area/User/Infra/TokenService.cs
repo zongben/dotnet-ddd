@@ -1,10 +1,9 @@
 using System;
-using Microsoft.Extensions.Configuration;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using WebApi.Area.User.Application.Models;
 using WebApi.Area.User.Application.Ports;
 using ApplicationJwtPayload = WebApi.Area.User.Application.Models.JwtPayload;
 
@@ -20,8 +19,8 @@ public class TokenService(IConfiguration config) : ITokenService
 
         var claims = new Claim[]
         {
-            new Claim("UserId", payload.UserId),
-            new Claim("UserName", payload.UserName),
+            new("UserId", payload.UserId),
+            new("UserName", payload.UserName),
         };
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt["Key"]!));

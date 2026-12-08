@@ -1,11 +1,10 @@
-using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.Area.User.Application;
 using WebApi.Area.User.Contract;
-using WebApi.Shared;
 using WebApi.Filters;
+using WebApi.Shared;
 
 namespace WebApi.Area.User;
 
@@ -13,9 +12,6 @@ namespace WebApi.Area.User;
 public class UserController(LoginHandler loginHandler, RegisterHandler registerHandler)
     : ApiControllerBase
 {
-    private readonly LoginHandler _loginHandler = loginHandler;
-    private readonly RegisterHandler _registerHandler = registerHandler;
-
     [HttpPost("register")]
     [Validate<RegisterRequest>]
     public async Task<ActionResult> Register([FromBody] RegisterRequest req)
@@ -26,7 +22,7 @@ public class UserController(LoginHandler loginHandler, RegisterHandler registerH
             Password = req.Password,
             UserName = req.UserName,
         };
-        var result = await _registerHandler.Handle(command, HttpContext.RequestAborted);
+        var result = await registerHandler.Handle(command, HttpContext.RequestAborted);
 
         return result.Match<ActionResult>(
             (data) =>
@@ -45,7 +41,7 @@ public class UserController(LoginHandler loginHandler, RegisterHandler registerH
     public async Task<ActionResult> Login([FromBody] LoginRequest req)
     {
         var command = new LoginCommand() { Account = req.Account, Password = req.Password };
-        var result = await _loginHandler.Handle(command, HttpContext.RequestAborted);
+        var result = await loginHandler.Handle(command, HttpContext.RequestAborted);
 
         return result.Match<ActionResult>(
             (data) =>
