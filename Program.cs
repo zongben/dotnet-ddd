@@ -1,0 +1,95 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using MediatR;
+using WebApi.Area.User.Application;
+using WebApi.Area.User.Infra;
+using WebApi.DependencyInjections;
+using WebApi.Middlewares;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddMediatR(config =>
+    config.RegisterServicesFromAssembly(typeof(RegisterHandler).Assembly)
+);
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+builder.Services.AddDbContext<AppDbContext>(opts =>
+{
+    opts.UseSqlite(builder.Configuration.GetConnectionString("Sqlite"));
+});
+
+builder
+    .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = false,
+            ValidateAudience = false,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)
+            ),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1),
+        };
+        options.Events = new JwtBearerEvents
+        {
+            OnChallenge = async context =>
+            {
+                context.HandleResponse();
+                if (context.Response.HasStarted)
+                {
+                    return;
+                }
+                context.Response.StatusCode = 401;
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsJsonAsync(ErrResponse.MissingToken());
+            },
+            OnAuthenticationFailed = async context =>
+            {
+                if (context.Exception is SecurityTokenExpiredException)
+                {
+                    context.Response.StatusCode = 401;
+                    context.Response.ContentType = "application/json";
+                    await context.Response.WriteAsJsonAsync(ErrResponse.TokenExpired());
+                    return;
+                }
+
+                context.Response.StatusCode = 401;
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsJsonAsync(ErrResponse.InvalidToken());
+            },
+            OnForbidden = async context =>
+            {
+                context.Response.StatusCode = 403;
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsJsonAsync(ErrResponse.Forbidden());
+            },
+        };
+    });
+
+builder.Services.AddAuthorization();
+
+builder.Services.AddSingleton<ICryptService>(new CryptService());
+builder.Services.AddSingleton<ITokenService>(new TokenService(builder.Configuration));
+
+builder.Services.AddRepositories();
+builder.Services.AddValidators();
+
+var app = builder.Build();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+app.UseCors(builder => builder.AllowAnyOrigin());
+app.UseMiddleware<ExceptionMiddleware>();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+app.UseMiddleware<NotFoundMiddleware>();
+app.Run();
