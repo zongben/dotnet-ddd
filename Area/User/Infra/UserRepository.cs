@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Data.Sqlite;
+using Microsoft.Data.SqlClient;
 using WebApi.Area.User.Domain;
 using WebApi.Area.User.Application.Ports;
 using WebApi.Area.User.Application.Exceptions;
@@ -35,7 +35,7 @@ public class UserRepository(AppDbContext db) : IUserRepository
             await _db.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException exception)
-            when (exception.InnerException is SqliteException { SqliteErrorCode: 19 })
+            when (exception.InnerException is SqlException { Number: 2601 or 2627 })
         {
             throw new AccountAlreadyExistsException(user.Account);
         }

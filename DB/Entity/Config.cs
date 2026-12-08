@@ -13,10 +13,12 @@ public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
             .Build();
 
-        var constr = configuration.GetConnectionString("Sqlite");
+        var connectionString =
+            configuration.GetConnectionString("SqlServer")
+            ?? throw new InvalidOperationException("SqlServer connection string is required.");
 
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
-        optionsBuilder.UseSqlite(constr);
+        optionsBuilder.UseSqlServer(connectionString);
         return new AppDbContext(optionsBuilder.Options);
     }
 }

@@ -2,7 +2,6 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using WebApi.Area.User.Application;
 using WebApi.Area.User.Infra;
 using WebApi.DependencyInjections;
 using WebApi.Middlewares;
@@ -11,8 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 var jwtKey =
     builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Jwt:Key configuration is required.");
-var allowedOrigins =
-    builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -26,15 +24,15 @@ builder.Services.AddCors(options =>
             return;
         }
 
-        policy
-            .WithOrigins(allowedOrigins)
-            .AllowAnyHeader()
-            .AllowAnyMethod();
+        policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod();
     });
 });
 builder.Services.AddDbContext<AppDbContext>(opts =>
 {
-    opts.UseSqlite(builder.Configuration.GetConnectionString("Sqlite"));
+    opts.UseSqlServer(
+        builder.Configuration.GetConnectionString("SqlServer")
+            ?? throw new InvalidOperationException("SqlServer connection string is required.")
+    );
 });
 
 builder
@@ -46,9 +44,7 @@ builder
             ValidateIssuer = false,
             ValidateAudience = false,
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtKey)
-            ),
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(1),
         };
