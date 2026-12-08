@@ -5,16 +5,12 @@ using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Xunit;
 
-namespace Tests.ApplicationLayer.Integration;
+namespace Tests.Integration;
 
-public sealed class UserApiIntegrationTests : IClassFixture<SqlServerWebApplicationFactory>
+public sealed class UserApiIntegrationTests(SqlServerWebApplicationFactory factory)
+    : IClassFixture<SqlServerWebApplicationFactory>
 {
-    private readonly HttpClient _client;
-
-    public UserApiIntegrationTests(SqlServerWebApplicationFactory factory)
-    {
-        _client = factory.CreateClient();
-    }
+    private readonly HttpClient _client = factory.CreateClient();
 
     [Fact]
     public async Task RegisterThenLoginShouldReturnToken()

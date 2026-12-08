@@ -6,7 +6,7 @@ using WebApi.Area.User.Application.Ports;
 using WebApi.Area.User.Domain;
 using Xunit;
 
-namespace Tests.ApplicationLayer.Auth;
+namespace Tests.Unit.Auth;
 
 public class RegisterHandlerTest
 {

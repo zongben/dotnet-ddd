@@ -7,7 +7,7 @@ using WebApi.Area.User.Application.Ports;
 using WebApi.Area.User.Domain;
 using Xunit;
 
-namespace Tests.ApplicationLayer.Auth;
+namespace Tests.Unit.Auth;
 
 public class LoginHandlerTest
 {
@@ -49,7 +49,9 @@ public class LoginHandlerTest
 
         var cryptService = new Mock<ICryptService>();
         cryptService
-            .Setup(m => m.Verify(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Setup(m =>
+                m.Verify(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>())
+            )
             .ReturnsAsync(false);
 
         var tokenService = new Mock<ITokenService>();
@@ -85,7 +87,9 @@ public class LoginHandlerTest
 
         var cryptService = new Mock<ICryptService>();
         cryptService
-            .Setup(m => m.Verify(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Setup(m =>
+                m.Verify(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>())
+            )
             .ReturnsAsync(true);
 
         var tokenService = new Mock<ITokenService>();

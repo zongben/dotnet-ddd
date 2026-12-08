@@ -11,11 +11,9 @@ using Testcontainers.MsSql;
 using WebApi.DB.Entity;
 using Xunit;
 
-namespace Tests.ApplicationLayer.Integration;
+namespace Tests.Integration;
 
-public sealed class SqlServerWebApplicationFactory
-    : WebApplicationFactory<Program>,
-        IAsyncLifetime
+public sealed class SqlServerWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly MsSqlContainer _sqlServer = new MsSqlBuilder(
         "mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04"
@@ -44,21 +42,19 @@ public sealed class SqlServerWebApplicationFactory
                 );
             }
         );
-        builder.ConfigureServices(
-            services =>
-            {
-                services.RemoveAll<AppDbContext>();
-                services.RemoveAll<DbContextOptions<AppDbContext>>();
-                services.AddDbContext<AppDbContext>(options =>
-                    options.UseSqlServer(_sqlServer.GetConnectionString())
-                );
+        builder.ConfigureServices(services =>
+        {
+            services.RemoveAll<AppDbContext>();
+            services.RemoveAll<DbContextOptions<AppDbContext>>();
+            services.AddDbContext<AppDbContext>(options =>
+                options.UseSqlServer(_sqlServer.GetConnectionString())
+            );
 
-                using var serviceProvider = services.BuildServiceProvider();
-                using var scope = serviceProvider.CreateScope();
-                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                db.Database.EnsureCreated();
-            }
-        );
+            using var serviceProvider = services.BuildServiceProvider();
+            using var scope = serviceProvider.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Database.EnsureCreated();
+        });
     }
 
     public new async Task DisposeAsync()
