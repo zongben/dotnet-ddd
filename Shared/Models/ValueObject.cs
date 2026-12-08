@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace WebApi.Shared.Models;
 
 public abstract class ValueObject : IEquatable<ValueObject>

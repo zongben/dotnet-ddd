@@ -1,3 +1,5 @@
+using System;
+
 namespace WebApi.Area.User.Application.Exceptions;
 
 public sealed class AccountAlreadyExistsException : Exception

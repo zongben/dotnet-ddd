@@ -1,10 +1,19 @@
+using System;
 using System.Text;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
+using WebApi.Area.User.Application.Ports;
 using WebApi.Area.User.Infra;
+using WebApi.DB.Entity;
 using WebApi.DependencyInjections;
 using WebApi.Middlewares;
+using WebApi.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
 var jwtKey =

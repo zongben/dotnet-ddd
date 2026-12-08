@@ -1,3 +1,5 @@
+using System;
+
 namespace WebApi.Shared.Models;
 
 public abstract class Entity<TId>(TId id) : IEquatable<Entity<TId>>

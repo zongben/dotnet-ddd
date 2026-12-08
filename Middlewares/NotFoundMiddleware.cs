@@ -1,5 +1,8 @@
-namespace WebApi.Middlewares;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
+using WebApi.Shared;
 
+namespace WebApi.Middlewares;
 public class NotFoundMiddleware(RequestDelegate next)
 {
     private readonly RequestDelegate _next = next;

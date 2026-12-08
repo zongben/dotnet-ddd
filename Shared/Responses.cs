@@ -1,3 +1,5 @@
+using System;
+
 namespace WebApi.Shared;
 
 using WebApi.Area.User.Application;

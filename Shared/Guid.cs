@@ -1,3 +1,5 @@
+using System;
+
 namespace WebApi.Shared;
 
 public static class GID

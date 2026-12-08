@@ -1,5 +1,10 @@
-namespace WebApi.Middlewares;
+using System;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+using WebApi.Shared;
 
+namespace WebApi.Middlewares;
 public class ExceptionMiddleware(RequestDelegate next)
 {
     private readonly RequestDelegate _next = next;

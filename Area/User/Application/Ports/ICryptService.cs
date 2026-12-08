@@ -1,3 +1,6 @@
+using System.Threading;
+using System.Threading.Tasks;
+
 namespace WebApi.Area.User.Application.Ports;
 
 public interface ICryptService

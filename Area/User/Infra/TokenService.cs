@@ -1,3 +1,5 @@
+using System;
+using Microsoft.Extensions.Configuration;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;

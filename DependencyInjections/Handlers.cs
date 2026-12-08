@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using WebApi.Area.User.Application;
 
 namespace WebApi.DependencyInjections;

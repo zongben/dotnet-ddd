@@ -1,4 +1,5 @@
 using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
 using WebApi.Area.User.Contract;
 
 namespace WebApi.DependencyInjections;
