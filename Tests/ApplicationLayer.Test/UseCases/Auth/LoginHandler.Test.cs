@@ -8,7 +8,9 @@ public class LoginHandlerTest
     public async Task UserNotFoundShouldFailed()
     {
         var userRepository = new Mock<IUserRepository>();
-        userRepository.Setup(m => m.GetUserByAccount(It.IsAny<string>())).ReturnsAsync((User?)null);
+        userRepository
+            .Setup(m => m.GetUserByAccount(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((User?)null);
 
         var cryptService = new Mock<ICryptService>();
         var tokenService = new Mock<ITokenService>();
@@ -31,14 +33,16 @@ public class LoginHandlerTest
     [Fact]
     public async Task PasswordInvalidShouldFailed()
     {
-        var user = User.Create(UserId.Create(""), "account", "hashedPwd", "username");
+        var user = User.Create(UserId.Create("user-id"), "account", "hashedPwd", "username");
 
         var userRepository = new Mock<IUserRepository>();
-        userRepository.Setup(m => m.GetUserByAccount(It.IsAny<string>())).ReturnsAsync(user);
+        userRepository
+            .Setup(m => m.GetUserByAccount(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
 
         var cryptService = new Mock<ICryptService>();
         cryptService
-            .Setup(m => m.Verify(It.IsAny<string>(), It.IsAny<string>()))
+            .Setup(m => m.Verify(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 
         var tokenService = new Mock<ITokenService>();
@@ -65,14 +69,16 @@ public class LoginHandlerTest
     [Fact]
     public async Task Success()
     {
-        var user = User.Create(UserId.Create(""), "account", "hashedPwd", "username");
+        var user = User.Create(UserId.Create("user-id"), "account", "hashedPwd", "username");
 
         var userRepository = new Mock<IUserRepository>();
-        userRepository.Setup(m => m.GetUserByAccount(It.IsAny<string>())).ReturnsAsync(user);
+        userRepository
+            .Setup(m => m.GetUserByAccount(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
 
         var cryptService = new Mock<ICryptService>();
         cryptService
-            .Setup(m => m.Verify(It.IsAny<string>(), It.IsAny<string>()))
+            .Setup(m => m.Verify(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         var tokenService = new Mock<ITokenService>();

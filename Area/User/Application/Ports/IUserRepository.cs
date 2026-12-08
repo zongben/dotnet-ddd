@@ -5,8 +5,14 @@ namespace WebApi.Area.User.Application.Ports;
 
 public interface IUserRepository
 {
-    Task<UserAggregate?> GetUser(UserId userId);
-    Task<UserAggregate?> GetUserByAccount(string account);
-    Task<UserAggregate> Create(UserAggregate user);
-    Task<UserAggregate> Save(UserAggregate user);
+    Task<UserAggregate?> GetUser(UserId userId, CancellationToken cancellationToken = default);
+    Task<UserAggregate?> GetUserByAccount(
+        string account,
+        CancellationToken cancellationToken = default
+    );
+    Task<UserAggregate> Create(
+        UserAggregate user,
+        CancellationToken cancellationToken = default
+    );
+    Task<UserAggregate> Save(UserAggregate user, CancellationToken cancellationToken = default);
 }

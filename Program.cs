@@ -2,19 +2,36 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using MediatR;
 using WebApi.Area.User.Application;
 using WebApi.Area.User.Infra;
 using WebApi.DependencyInjections;
 using WebApi.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddMediatR(config =>
-    config.RegisterServicesFromAssembly(typeof(RegisterHandler).Assembly)
-);
+var jwtKey =
+    builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException("Jwt:Key configuration is required.");
+var allowedOrigins =
+    builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        if (allowedOrigins.Length == 0)
+        {
+            return;
+        }
+
+        policy
+            .WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 builder.Services.AddDbContext<AppDbContext>(opts =>
 {
     opts.UseSqlite(builder.Configuration.GetConnectionString("Sqlite"));
@@ -30,7 +47,7 @@ builder
             ValidateAudience = false,
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)
+                Encoding.UTF8.GetBytes(jwtKey)
             ),
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(1),
@@ -78,6 +95,7 @@ builder.Services.AddSingleton<ITokenService>(new TokenService(builder.Configurat
 
 builder.Services.AddRepositories();
 builder.Services.AddValidators();
+builder.Services.AddUserHandlers();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
@@ -85,7 +103,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-app.UseCors(builder => builder.AllowAnyOrigin());
+app.UseCors();
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseRouting();
 app.UseAuthentication();

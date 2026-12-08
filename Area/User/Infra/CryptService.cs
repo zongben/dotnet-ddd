@@ -9,8 +9,9 @@ public class CryptService : ICryptService
     private const int KeySize = 32;
     private const int Iterations = 100_000;
 
-    public Task<string> Hash(string plain)
+    public Task<string> Hash(string plain, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         using var rng = RandomNumberGenerator.Create();
         var salt = new byte[SaltSize];
         rng.GetBytes(salt);
@@ -30,8 +31,13 @@ public class CryptService : ICryptService
         return Task.FromResult(Convert.ToBase64String(hashedBytes));
     }
 
-    public Task<bool> Verify(string plain, string hash)
+    public Task<bool> Verify(
+        string plain,
+        string hash,
+        CancellationToken cancellationToken = default
+    )
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var hashBytes = Convert.FromBase64String(hash);
 
         var salt = new byte[SaltSize];

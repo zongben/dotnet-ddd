@@ -1,25 +1,18 @@
 namespace WebApi.Shared;
 
-public class OkResult<T>
-{
-    public T? Data;
-}
+public sealed record OkResult<T>(T? Data);
 
-public class ErrResult<E>
-{
-    public required E Code;
-    public object? Meta;
-}
+public sealed record ErrResult<E>(E Code, object? Meta);
 
-public class Result
+public static class Result
 {
     public static OkResult<T> Ok<T>(T? data)
     {
-        return new OkResult<T> { Data = data };
+        return new OkResult<T>(data);
     }
 
     public static ErrResult<E> Err<E>(E code, object? meta = null)
     {
-        return new ErrResult<E> { Code = code, Meta = meta };
+        return new ErrResult<E>(code, meta);
     }
 }

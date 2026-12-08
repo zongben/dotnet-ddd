@@ -7,12 +7,17 @@ public class RegisterHandlerTest
     [Fact]
     public async Task UserIsExistsShouldFailed()
     {
-        var user = User.Create(UserId.Create(""), "account", "hashedPwd", "username");
+        var user = User.Create(UserId.Create("user-id"), "account", "hashedPwd", "username");
 
         var userRepository = new Mock<IUserRepository>();
-        userRepository.Setup(m => m.GetUserByAccount(It.IsAny<string>())).ReturnsAsync(user);
+        userRepository
+            .Setup(m => m.GetUserByAccount(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
 
         var cryptService = new Mock<ICryptService>();
+        cryptService
+            .Setup(m => m.Hash(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("hashed-password");
 
         var registerHandler = new RegisterHandler(userRepository.Object, cryptService.Object);
 
@@ -34,9 +39,14 @@ public class RegisterHandlerTest
     public async Task Success()
     {
         var userRepository = new Mock<IUserRepository>();
-        userRepository.Setup(m => m.GetUserByAccount(It.IsAny<string>())).ReturnsAsync((User?)null);
+        userRepository
+            .Setup(m => m.GetUserByAccount(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((User?)null);
 
         var cryptService = new Mock<ICryptService>();
+        cryptService
+            .Setup(m => m.Hash(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("hashed-password");
 
         var registerHandler = new RegisterHandler(userRepository.Object, cryptService.Object);
 
@@ -51,6 +61,9 @@ public class RegisterHandlerTest
 
         Assert.True(result.IsT0);
         Assert.False(result.IsT1);
-        userRepository.Verify(m => m.Create(It.IsAny<User>()), Times.Once);
+        userRepository.Verify(
+            m => m.Create(It.IsAny<User>(), It.IsAny<CancellationToken>()),
+            Times.Once
+        );
     }
 }

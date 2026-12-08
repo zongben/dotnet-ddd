@@ -1,4 +1,3 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.Area.User.Application;
@@ -9,11 +8,14 @@ using WebApi.Filters;
 namespace WebApi.Area.User;
 
 [AllowAnonymous]
-public class UserController(ISender sender) : ApiControllerBase
+public class UserController(LoginHandler loginHandler, RegisterHandler registerHandler)
+    : ApiControllerBase
 {
-    private readonly ISender _sender = sender;
+    private readonly LoginHandler _loginHandler = loginHandler;
+    private readonly RegisterHandler _registerHandler = registerHandler;
 
     [HttpPost("register")]
+    [Validate<RegisterRequest>]
     public async Task<ActionResult> Register([FromBody] RegisterRequest req)
     {
         var command = new RegisterCommand
@@ -22,7 +24,7 @@ public class UserController(ISender sender) : ApiControllerBase
             Password = req.Password,
             UserName = req.UserName,
         };
-        var result = await _sender.Send(command);
+        var result = await _registerHandler.Handle(command, HttpContext.RequestAborted);
 
         return result.Match<ActionResult>(
             (data) =>
@@ -41,7 +43,7 @@ public class UserController(ISender sender) : ApiControllerBase
     public async Task<ActionResult> Login([FromBody] LoginRequest req)
     {
         var command = new LoginCommand() { Account = req.Account, Password = req.Password };
-        var result = await _sender.Send(command);
+        var result = await _loginHandler.Handle(command, HttpContext.RequestAborted);
 
         return result.Match<ActionResult>(
             (data) =>

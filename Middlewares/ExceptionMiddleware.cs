@@ -4,7 +4,7 @@ public class ExceptionMiddleware(RequestDelegate next)
 {
     private readonly RequestDelegate _next = next;
 
-    public async Task Invoke(HttpContext context)
+    public async Task Invoke(HttpContext context, ILogger<ExceptionMiddleware> logger)
     {
         try
         {
@@ -12,7 +12,7 @@ public class ExceptionMiddleware(RequestDelegate next)
         }
         catch (Exception exception)
         {
-            Console.WriteLine(exception);
+            logger.LogError(exception, "Unhandled exception while processing {Path}", context.Request.Path);
             if (context.Response.HasStarted)
             {
                 return;

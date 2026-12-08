@@ -13,6 +13,11 @@ public class UserId : ValueObject
 
     public static UserId Create(string value)
     {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            throw new ArgumentException("User id cannot be empty.", nameof(value));
+        }
+
         return new UserId(value);
     }
 
@@ -38,6 +43,19 @@ public class User : AggregateRoot<UserId>
 
     public static User Create(UserId userId, string account, string hashedPassword, string userName)
     {
+        if (string.IsNullOrWhiteSpace(account))
+        {
+            throw new ArgumentException("Account cannot be empty.", nameof(account));
+        }
+        if (string.IsNullOrWhiteSpace(hashedPassword))
+        {
+            throw new ArgumentException("Hashed password cannot be empty.", nameof(hashedPassword));
+        }
+        if (string.IsNullOrWhiteSpace(userName))
+        {
+            throw new ArgumentException("User name cannot be empty.", nameof(userName));
+        }
+
         return new User(userId, account, hashedPassword, userName);
     }
 }

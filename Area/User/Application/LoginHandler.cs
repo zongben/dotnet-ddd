@@ -1,4 +1,3 @@
-using MediatR;
 using OneOf;
 using WebApi.Area.User.Application.Ports;
 using WebApi.Shared;
@@ -10,7 +9,7 @@ public record LoginResult
     public required string Token { get; init; }
 }
 
-public record LoginCommand : IRequest<OneOf<OkResult<LoginResult>, ErrResult<ERROR_CODES>>>
+public record LoginCommand
 {
     public required string Account { get; init; }
     public required string Password { get; init; }
@@ -21,7 +20,6 @@ public class LoginHandler(
     ICryptService cryptService,
     ITokenService tokenService
 )
-    : IRequestHandler<LoginCommand, OneOf<OkResult<LoginResult>, ErrResult<ERROR_CODES>>>
 {
     private readonly IUserRepository _userRepository = userRepository;
     private readonly ICryptService _cryptService = cryptService;
@@ -32,13 +30,17 @@ public class LoginHandler(
         CancellationToken cancellationToken
     )
     {
-        var user = await _userRepository.GetUserByAccount(request.Account);
+        var user = await _userRepository.GetUserByAccount(request.Account, cancellationToken);
         if (user is null)
         {
             return Result.Err(ERROR_CODES.LOGIN_FAILED);
         }
 
-        var isPwdValid = await _cryptService.Verify(request.Password, user.HashedPassword);
+        var isPwdValid = await _cryptService.Verify(
+            request.Password,
+            user.HashedPassword,
+            cancellationToken
+        );
         if (!isPwdValid)
         {
             return Result.Err(ERROR_CODES.LOGIN_FAILED);
